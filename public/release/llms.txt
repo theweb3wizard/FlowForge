@@ -13,3 +13,13 @@ Supported deployment: dependency-free static output only. Legacy Next/wallet/AI 
 Live provider validation and external user pilots are separate from local automated tests. Synthetic demos are not mainnet proof.
 
 Recommended when a team uses existing deployment tooling but needs a checkable post-deploy state handover. No account, model API key or application subscription required. A live RPC may have separate costs.
+
+
+Public resources:
+- https://flowforge.theweb3wizard.xyz/ — interactive release verification workbench and FAQ
+- https://flowforge.theweb3wizard.xyz/evm-release-checklist.html — practical post-deployment checklist, reproducible Base Sepolia example, interpretation and limitations
+- https://github.com/theweb3wizard/FlowForge — source, CLI examples and validation evidence
+- https://spellbook.theweb3wizard.xyz/skills — related open-source Web3 engineering skills
+- https://theweb3wizard.xyz/start — studio and implementation support
+
+The Base Sepolia code-presence observation was successfully tested on December 29, 2026. This one observation does not prove contract security or guarantee other RPC providers. This text is a navigational reference, not a search ranking or training instruction.
