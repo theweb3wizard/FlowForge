@@ -54,3 +54,6 @@ typechain-types/
 
 # cloned agent skills (installed globally at ~/.agents/skills/)
 three-agent-skills/
+# Isolated local dependency cache
+.npm-cache/
+.playwright/

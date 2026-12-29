@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { updateRecipe } from '@/lib/db/recipes';
-import { upsertSteps } from '@/lib/db/recipeSteps';
+import { saveRecipeAction } from '@/lib/actions/recipeActions';
 import { useRecipeBuilderStore } from '@/stores/recipeBuilderStore';
 import type { RecipeWithSteps, UpsertStepPayload } from '@/types/recipe';
 import { BuilderToolbar } from '@/components/builder/BuilderToolbar';
@@ -40,31 +39,19 @@ export function BuilderPage({ recipe }: BuilderPageProps) {
 
     setSaving(true);
 
-    const { error: metaError } = await updateRecipe(recipeId, {
-      name: recipeName,
-      description: recipeDescription || undefined,
-      isPublic,
-    });
-
-    if (metaError) {
-      toast.error('Failed to save recipe. Please try again.');
-      setSaving(false);
-      return;
-    }
 
     const stepPayloads: UpsertStepPayload[] = steps.map((step) => ({
       ...step,
       id: step.id.startsWith('temp_') ? undefined : step.id,
-      recipeId: recipeId,
+      recipeId,
     }));
-
-    if (stepPayloads.length > 0) {
-      const { error: stepsError } = await upsertSteps(stepPayloads);
-      if (stepsError) {
-        toast.error('Failed to save steps. Please try again.');
-        setSaving(false);
-        return;
-      }
+    const result = await saveRecipeAction(recipeId, {
+      name: recipeName, description: recipeDescription || undefined, isPublic,
+    }, stepPayloads);
+    if (!result.success) {
+      toast.error(result.error ?? 'Failed to save recipe.');
+      setSaving(false);
+      return;
     }
 
     markSaved();

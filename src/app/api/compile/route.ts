@@ -3,7 +3,12 @@ import { compileSolidity } from '@/lib/compiler/solc';
 
 export const runtime = 'nodejs';
 
-export async function POST(req: NextRequest) {
+export async function POST(_req: NextRequest) {
+  return Response.json({ error: 'Legacy endpoint disabled in the read-only Release Assurance beta.' }, { status: 410 });
+}
+
+// Preserved implementation for a future separately tested migration.
+async function legacyPOST(req: NextRequest) {
   const { source } = await req.json();
 
   if (!source || typeof source !== 'string') {

@@ -1,21 +1,17 @@
-const MOCK_USER_ID = '00000000-0000-0000-0000-000000000001';
-
-const mockSession = Promise.resolve({
-  data: {
-    user: { id: MOCK_USER_ID, email: 'dev@flowforge.app', name: 'Dev User' },
-    session: { id: 'mock-session', userId: MOCK_USER_ID },
-  },
-  error: null,
-});
-
-export const auth = {
-  getSession: () => mockSession,
-  getUser: () => mockSession,
-  middleware: () => (req: any) => undefined,
-  handler: { GET: null, POST: null },
-} as const;
-
+/**
+ * Fail-closed legacy authentication boundary.
+ * The previous branch returned the same synthetic user for EVERY request.
+ * The new Release Assurance beta needs no identity, database or server actions.
+ * Do not re-enable the legacy application until real authentication, ownership,
+ * quotas, and transaction recovery have passed a separately staged review.
+ */
 export type Session = {
   user: { id: string; email?: string; name?: string };
   session: { id: string; userId: string };
 };
+type AuthResult = { data: Session | null; error: string | null };
+const unavailable = async (): Promise<AuthResult> => ({
+  data: null,
+  error: 'Legacy authenticated workspace is disabled in the Release Assurance beta.',
+});
+export const auth = { getSession: unavailable, getUser: unavailable } as const;

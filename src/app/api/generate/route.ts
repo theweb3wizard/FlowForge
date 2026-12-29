@@ -107,7 +107,12 @@ async function getAnonGenerationCount(anonToken: string): Promise<number> {
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(_req: NextRequest) {
+  return Response.json({ error: 'Legacy endpoint disabled in the read-only Release Assurance beta.' }, { status: 410 });
+}
+
+// Preserved implementation for a future separately tested migration.
+async function legacyPOST(req: NextRequest) {
   const { data: session } = await auth.getSession();
   const user = session?.user ?? null;
 

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "release": "Vault release / rehearsal",
+  "chainId": 84532,
+  "phase": "post-deploy",
+  "description": "Synthetic rehearsal. These addresses and observations are not real deployments.",
+  "checks": [
+    {
+      "id": "runtime",
+      "label": "Vault runtime exists",
+      "kind": "code-present",
+      "address": "0x1111111111111111111111111111111111111111"
+    },
+    {
+      "id": "owner",
+      "label": "Ownership moved to treasury multisig",
+      "kind": "owner",
+      "address": "0x1111111111111111111111111111111111111111",
+      "expected": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "id": "minter",
+      "label": "Old deployer cannot mint",
+      "kind": "role",
+      "address": "0x1111111111111111111111111111111111111111",
+      "role": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "account": "0x3333333333333333333333333333333333333333",
+      "expected": false
+    },
+    {
+      "id": "proxy",
+      "label": "Proxy points at approved implementation",
+      "kind": "implementation",
+      "address": "0x1111111111111111111111111111111111111111",
+      "expected": "0x4444444444444444444444444444444444444444"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+name: Release Assurance
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: |
+          node cli/flowforge-release.mjs validate examples/vault-release.manifest.json
+          set +e
+          node cli/flowforge-release.mjs demo --output rehearsal.evidence.json
+          code=$?
+          set -e
+          test "$code" = 1
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          PORT=19002 node cli/serve-release.mjs &
+          trap 'kill $! || true' EXIT
+          for i in {1..30}; do curl -fs http://127.0.0.1:19002/ >/dev/null && break; sleep 1; done
+          node tests/browser-smoke.cjs

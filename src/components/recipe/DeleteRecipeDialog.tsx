@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { deleteRecipe } from '@/lib/db/recipes';
+import { deleteOwnedRecipeAction } from '@/lib/actions/recipeActions';
 
 type DeleteRecipeDialogProps = {
   recipeId: string;
@@ -37,7 +37,7 @@ export function DeleteRecipeDialog({
     setIsDeleting(true);
 
     try {
-      const { error } = await deleteRecipe(recipeId);
+      const { error } = await deleteOwnedRecipeAction(recipeId);
 
       if (error) {
         toast.error(error);

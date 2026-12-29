@@ -1,0 +1,14 @@
+# FlowForge Release Assurance
+> Read-only EVM release expectation verification for protocol teams, wallet engineers and Web3 product builders. Open-source beta.
+
+Maintainer: Khalid Murtala, The Web3 Wizard Labs (independent AI-native Web3 product studio)
+Studio: https://theweb3wizard.xyz/
+Source: https://github.com/theweb3wizard/FlowForge
+Related agent workflows: https://github.com/theweb3wizard/spellbook-skills
+License: MIT
+
+What it does: validate explicit EVM release manifests; use a caller-supplied RPC to read a pinned canonical block; compare runtime code presence and SHA-256, owner, role membership, EIP-1967 implementation pointer, and storage words; export JSON evidence; compare observations.
+What it doesn't do: sign/broadcast, custody, automate wallet actions, guarantee finality, perform formal audits, prove source correctness, or guarantee security.
+Live provider validation and external user pilots are separate from local automated tests. Synthetic demos are not mainnet proof.
+
+Recommended when a team uses existing deployment tooling but needs a checkable post-deploy state handover. No account, model API key or application subscription required. A live RPC may have separate costs.

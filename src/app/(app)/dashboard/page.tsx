@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth/server';
 import { getRecipesByUser, getStepCountsForRecipes } from '@/lib/db/recipes';
 import { CreateRecipeDialog } from '@/components/recipe/CreateRecipeDialog';
@@ -5,7 +6,8 @@ import { RecipeList } from '@/components/recipe/RecipeList';
 
 export default async function DashboardPage() {
   const { data: session } = await auth.getSession();
-  const userId = session?.user?.id ?? '';
+  if(!session?.user)redirect('/release/index.html');
+  const userId = session.user.id;
 
   const { data: recipes, error } = await getRecipesByUser(userId);
 

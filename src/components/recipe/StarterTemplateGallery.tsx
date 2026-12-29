@@ -13,8 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { createRecipe } from '@/lib/db/recipes';
-import { upsertSteps } from '@/lib/db/recipeSteps';
+import { createOwnedRecipeAction, saveRecipeAction } from '@/lib/actions/recipeActions';
 import { STARTER_TEMPLATES, type StarterTemplate } from '@/config/starterTemplates';
 import type { UpsertStepPayload } from '@/types/recipe';
 
@@ -35,8 +34,7 @@ export function StarterTemplateGallery() {
         return;
       }
 
-      const { data: recipe, error: recipeError } = await createRecipe(
-        session.user.id,
+      const { data: recipe, error: recipeError } = await createOwnedRecipeAction(
         {
           name: template.name,
           description: template.description,
@@ -55,9 +53,9 @@ export function StarterTemplateGallery() {
           recipeId: recipe.id,
         }));
 
-        const { error: stepsError } = await upsertSteps(stepPayloads);
+        const result = await saveRecipeAction(recipe.id, {}, stepPayloads);
 
-        if (stepsError) {
+        if (!result.success) {
           toast.error('Template loaded but steps failed to save. Please try again.');
           setLoadingId(null);
           return;
