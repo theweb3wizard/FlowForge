@@ -4,9 +4,11 @@
 
 An open-source, read-only release-verification workbench for EVM engineers, protocol operators, and agencies. Define what contract state must be true after a deployment or upgrade, evaluate it against one canonical block using your RPC, and export portable evidence.
 
+**[Open the live public beta](https://flowforge.theweb3wizard.xyz/)** · [Source code](https://github.com/theweb3wizard/FlowForge)
+
 Built by [Khalid Murtala (The Web3 Wizard)](https://theweb3wizard.xyz/) · [GitHub](https://github.com/theweb3wizard) · [Spellbook](https://spellbook.theweb3wizard.xyz/)
 
-**Scope: public-beta candidate (1.0.0-beta.1), not a formal audit or security guarantee.** The workbench and CLI need no account, wallet, database, model API key, or paid subscription. A live run does need an RPC endpoint of your choice, which may charge according to its own terms.
+**Scope: public beta (1.0.0-beta.1), not a formal audit or security guarantee.** The workbench and CLI need no account, wallet, database, model API key, or paid subscription. A live run does need an RPC endpoint of your choice, which may charge according to its own terms.
 
 ## Why another tool?
 
@@ -16,9 +18,9 @@ A versioned JSON manifest carries those expectations from review to post-deploy 
 
 ## Start in under a minute
 
-Node.js 22 LTS or newer recommended. No dependency installation required for the new workbench or CLI. Until the release PR is merged, check out the release-candidate branch:
+Try the [live workbench](https://flowforge.theweb3wizard.xyz/) without an account or wallet. For local use, Node.js 22 LTS or newer is recommended. No dependency installation is required for the supported workbench or CLI. Clone the default branch:
 
-    git clone --branch release/overnight-beta-20261229 https://github.com/theweb3wizard/FlowForge.git
+    git clone https://github.com/theweb3wizard/FlowForge.git
     cd FlowForge
     node cli/serve-release.mjs
 
@@ -36,6 +38,31 @@ Use the actual browser or a secure HTTPS static host (serve the contents of publ
 6. Confirm the read-only request and run. Review every match, mismatch, and unknown. Never proceed solely because the UI is green.
 7. Download the JSON and retain it with reviewed release artifacts, receipt hashes and the operator's separate sign-off. Re-run after the team's confirmation window.
 8. Compare saved live evidence across runs to see observed drift. Imported reports are not authenticated attestations.
+
+### A live read-only testnet example
+
+To try a real observation without deploying, signing, or sending anything, open the [live workbench](https://flowforge.theweb3wizard.xyz/), choose the JSON editor, and enter this manifest:
+
+```json
+{
+  "schemaVersion": 1,
+  "release": "Base Sepolia public predeploy example",
+  "chainId": 84532,
+  "phase": "post-deploy",
+  "checks": [
+    {
+      "id": "messenger-code",
+      "label": "L2 CrossDomainMessenger runtime exists",
+      "kind": "code-present",
+      "address": "0x4200000000000000000000000000000000000007"
+    }
+  ]
+}
+```
+
+Use the public Base Sepolia RPC `https://sepolia.base.org`, validate the manifest, and confirm the read-only run. This specific code-presence observation passed against the public endpoint on December 29, 2026; later results will be at a different canonical block. See the [official Base network reference](https://docs.base.org/get-started/connect-to-base).
+
+The public endpoint is rate limited and may change availability. Browser access requires CORS, and the provider must support [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898) canonical block-hash reads. A failed or unsupported read is **inconclusive**, not evidence that the contract is missing. This small example demonstrates runtime-code presence only; it does not prove that the contract is secure, that the deployment is finalized, or that other checks or RPC providers will work.
 
 ### Supported manifest checks
 
