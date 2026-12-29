@@ -16,9 +16,9 @@ A versioned JSON manifest carries those expectations from review to post-deploy 
 
 ## Start in under a minute
 
-Node.js 22 LTS or newer recommended. No dependency installation required for the new workbench or CLI.
+Node.js 22 LTS or newer recommended. No dependency installation required for the new workbench or CLI. Until the release PR is merged, check out the release-candidate branch:
 
-    git clone https://github.com/theweb3wizard/FlowForge.git
+    git clone --branch release/overnight-beta-20261229 https://github.com/theweb3wizard/FlowForge.git
     cd FlowForge
     node cli/serve-release.mjs
 
@@ -89,14 +89,15 @@ Browser smoke (install Playwright and its Chromium browser separately if needed)
     PORT=19002 node cli/serve-release.mjs
     # in another terminal: node tests/browser-smoke.cjs
 
-The legacy Next.js project remains in the repository, with public legacy routes, authenticated actions, AI endpoints and wallet writes disabled. To integrate the public workbench with the existing host, install locked dependencies and run:
+**Deploy only the dependency-free static beta**:
 
-    npm ci
-    npm run typecheck
     npm run build
-    npm start
 
-Configure NEXT_PUBLIC_APP_URL to the actual verified public origin before deployment; the sitemap then indexes only the public read-only workbench. For a static deployment, publish public/release/ as the site's root, serve .mjs as JavaScript, and use HTTPS. Configure headers as in cli/serve-release.mjs, add an actual-domain canonical URL and sitemap, and test the final origin before publishing. No database or OAuth configuration is required for this beta.
+Publish the generated dist/ directory. When the actual HTTPS public domain is verified, set FLOWFORGE_SITE_ORIGIN to that exact origin before building. The build generates an absolute canonical URL, Open Graph URL, robots.txt and sitemap.xml; unconfigured preview builds are noindex by design. Do not use a fabricated domain. The build copies only a fixed allowlist of static workbench files and includes secure headers for Cloudflare Pages and Netlify. Vercel configuration selects a static output with dependency installation skipped.
+
+The previously shipped Next.js/Neon/wallet project remains in source for contributors. It is **not a production deployment target**: an audit of the locked predecessor runtime dependencies found 71 findings (6 critical), in addition to the unsafe legacy authentication and recovery behaviors. For the separate isolated local test harness only, see the legacy scripts and [validation evidence](docs/RELEASE-VALIDATION.md). Never install or serve those dependencies merely to launch the beta.
+
+See [deployment guide](docs/DEPLOYMENT.md) for exact static hosting settings and release gates.
 
 ### Important limitations
 

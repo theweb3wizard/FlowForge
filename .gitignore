@@ -57,3 +57,6 @@ three-agent-skills/
 # Isolated local dependency cache
 .npm-cache/
 .playwright/
+
+# Static public-beta build output
+/dist/

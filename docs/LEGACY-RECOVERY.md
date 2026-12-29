@@ -14,6 +14,8 @@ Before re-enabling any signing workflow, independent review and staging tests mu
 - Verify concurrent execution lock, database constraint/migrations, multi-tenant negative tests, approval tamper/replay resistance, session expiration, unavailable persistence and reconciliation after process crashes. Test only non-funded local/testnet before live rollout.
 - Audit AI provider budgets, quota reservation under concurrency, source-size caps, classification limitations, privacy terms, real deployment configs and incident handling.
 
+The legacy dependency audit recorded 71 findings, including 6 critical, in the locked runtime dependency tree. No claim of security clearance applies to the Next shell. The supported deployment copies only static assets, without any dependency installation.
+
 The public Release Assurance beta avoids these risks by never providing signing or broadcasting capabilities. It checks explicit state expectations only and has a separate dependency-free codepath.
 
 An isolated, injectable recovery design lives in src/lib/execution/recovery.mjs and has synthetic tests in tests/recovery.test.mjs. It reserves an intent before asking the wallet, attempts durable hash recording before polling, treats ambiguity as unknown and refuses auto-resend. It is not connected to a signer, real database journal, auth or release UI. No claim of live recovery readiness is made.
