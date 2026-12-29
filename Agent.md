@@ -1,3 +1,5 @@
+> Historical predecessor documentation. The current supported beta is read-only Release Assurance. See the root README and docs/LEGACY-RECOVERY.md; legacy AI/deployment/auth flows are intentionally disabled.
+
 # AGENT.MD — FlowForge Rebuild Execution Roadmap
 **For:** AI Coding Agent (Cursor)  
 **Authority Document:** `Revive.md` (must be present in the workspace root)  

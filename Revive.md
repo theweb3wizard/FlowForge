@@ -1,3 +1,5 @@
+> Historical predecessor documentation. The current supported beta is read-only Release Assurance. See the root README and docs/LEGACY-RECOVERY.md; legacy AI/deployment/auth flows are intentionally disabled.
+
 # REVIVE.md — FlowForge Strategic Resurrection Document
 **Compiled by:** Elite VC / CPO / Web3 Architect Lens  
 **Date:** June 5, 2026  

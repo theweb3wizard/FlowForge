@@ -82,40 +82,8 @@ export function DeployPanel({ code, abi, bytecode, onDeployed }: Props) {
   }, [bytecode]);
 
   const handleDeploy = useCallback(async () => {
-    if (!selectedChainId || !bytecode || !isConnected) return;
-
-    setIsDeploying(true);
-    setError(null);
-
-    try {
-      await switchChainAsync({ chainId: selectedChainId });
-
-      const hash = await deployContractAsync({
-        abi: abi,
-        bytecode: bytecode as `0x${string}`,
-        chainId: selectedChainId,
-      });
-
-      setTxHash(hash);
-
-      const receipt = await waitForTransactionReceipt(wagmiConfig, {
-        hash,
-        chainId: selectedChainId,
-      });
-
-      if (receipt.contractAddress) {
-        setContractAddress(receipt.contractAddress);
-        setStep('success');
-        onDeployed(receipt.contractAddress, selectedChainId);
-      } else {
-        throw new Error('No contract address in receipt');
-      }
-    } catch (err: any) {
-      setError(err?.message ?? 'Deployment failed');
-    } finally {
-      setIsDeploying(false);
-    }
-  }, [selectedChainId, bytecode, abi, isConnected, deployContractAsync, switchChainAsync, onDeployed]);
+    setError('Legacy wallet deployment is unavailable in the read-only beta. Use your reviewed external deployment tool, then collect release evidence.');
+  }, []);
 
   if (step === 'network') {
     return (

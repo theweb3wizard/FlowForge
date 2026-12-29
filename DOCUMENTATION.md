@@ -1,3 +1,5 @@
+> Historical predecessor documentation. The current supported beta is read-only Release Assurance. See the root README and docs/LEGACY-RECOVERY.md; legacy AI/deployment/auth flows are intentionally disabled.
+
 # FlowForge — Technical Documentation
 
 **Version:** 3.0 (Neon Migration)

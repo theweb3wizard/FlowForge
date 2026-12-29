@@ -105,30 +105,8 @@ function WriteFunctionCard({ fn, abi, address }: { fn: AbiFunction; abi: Abi; ad
   const [error, setError] = useState<string | null>(null);
 
   const handleWrite = useCallback(async () => {
-    if (!userAddress) return;
-    setError(null);
-    setTxHash(null);
-
-    try {
-      const encodedArgs = fn.inputs.map((inp) => {
-        const val = args[inp.name] ?? '';
-        if (inp.type === 'uint256' || inp.type.startsWith('uint')) return val ? BigInt(val) : 0n;
-        if (inp.type === 'bool') return val === 'true';
-        if (inp.type === 'address') return val as `0x${string}`;
-        return val;
-      });
-
-      const hash = await writeContractAsync({
-        address,
-        abi,
-        functionName: fn.name,
-        args: encodedArgs,
-      });
-      setTxHash(hash);
-    } catch (err: any) {
-      setError(err?.message ?? 'Transaction failed');
-    }
-  }, [address, abi, fn, args, writeContractAsync, userAddress]);
+    setError('Legacy contract writes are disabled in the read-only Release Assurance beta.');
+  }, []);
 
   return (
     <div className="border border-border/50 rounded-lg p-3 space-y-2">

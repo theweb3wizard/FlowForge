@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { createRecipe } from '@/lib/db/recipes';
+import { createOwnedRecipeAction } from '@/lib/actions/recipeActions';
 
 const createRecipeSchema = z.object({
   name: z.string().min(1, 'Recipe name is required').max(100),
@@ -65,7 +65,7 @@ export function CreateRecipeDialog({ trigger }: CreateRecipeDialogProps) {
         return;
       }
 
-      const { data, error } = await createRecipe(session.user.id, {
+      const { data, error } = await createOwnedRecipeAction({
         name: values.name,
         description: values.description || undefined,
       });

@@ -1,304 +1,121 @@
-<p align="center">
-  <img src="public/favicon.svg" alt="FlowForge Logo" width="64" height="64" />
-</p>
+# FlowForge — EVM Release Assurance
 
-<h1 align="center">FlowForge</h1>
+**Know what actually reached the chain.**
 
-<p align="center">
-  <strong>AI-powered Solidity playground + GUI-first smart contract deployment workflow builder for any EVM chain.</strong><br/>
-  Describe your contract in plain English. AI generates, compiles, and helps you deploy — all in your browser.
-</p>
+An open-source, read-only release-verification workbench for EVM engineers, protocol operators, and agencies. Define what contract state must be true after a deployment or upgrade, evaluate it against one canonical block using your RPC, and export portable evidence.
 
-<p align="center">
-  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16.2-black?logo=next.js" alt="Next.js" /></a>
-  <a href="https://wagmi.sh"><img src="https://img.shields.io/badge/wagmi-v2-blue?logo=ethereum" alt="wagmi" /></a>
-  <a href="https://neon.tech"><img src="https://img.shields.io/badge/Neon-PostgreSQL-00E599?logo=postgresql" alt="Neon" /></a>
-  <a href="https://orm.drizzle.team"><img src="https://img.shields.io/badge/Drizzle-ORM-c5f74f?logo=drizzle" alt="Drizzle" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript" alt="TypeScript" /></a>
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
-  <img src="https://img.shields.io/badge/status-beta-amber" alt="Beta" />
-</p>
+Built by [Khalid Murtala (The Web3 Wizard)](https://theweb3wizard.xyz/) · [GitHub](https://github.com/theweb3wizard) · [Spellbook](https://spellbook.theweb3wizard.xyz/)
 
----
+**Scope: public-beta candidate (1.0.0-beta.1), not a formal audit or security guarantee.** The workbench and CLI need no account, wallet, database, model API key, or paid subscription. A live run does need an RPC endpoint of your choice, which may charge according to its own terms.
 
-## What is FlowForge?
+## Why another tool?
 
-FlowForge is a **browser-based smart contract development environment** with two core capabilities:
+Foundry, Hardhat, thirdweb, and Tenderly help teams build, simulate, deploy, and debug. FlowForge focuses on the small but important handover question that comes after the transaction: *did the released contracts actually satisfy our agreed ownership, permission, runtime-code and proxy expectations?*
 
-- **Playground** — Describe your contract in plain English. AI generates production-ready Solidity (ERC20, ERC721, Multisig, Staking, etc.) using a curated pattern library. Compile live via solc-js, audit for security issues, deploy to 9 EVM chains, and interact with deployed contracts — all without leaving your browser.
-- **Recipe Builder** — Chain multi-step deployment workflows together. Deploy a token in step 1, a staking pool in step 2 that references the token's address, grant roles in step 3 — all one click per step.
+A versioned JSON manifest carries those expectations from review to post-deploy evidence. The same engine runs in a browser or CI. A failing or unobservable check cannot silently pass, and the product does not ask for a signer. This complements, rather than replaces, audited deployment tooling.
 
----
+## Start in under a minute
 
-## Features
+Node.js 22 LTS or newer recommended. No dependency installation required for the new workbench or CLI. Until the release PR is merged, check out the release-candidate branch:
 
-### AI-Powered Playground
+    git clone --branch release/overnight-beta-20261229 https://github.com/theweb3wizard/FlowForge.git
+    cd FlowForge
+    node cli/serve-release.mjs
 
-| Feature | Description |
-|---------|-------------|
-| **AI Code Generation** | Describe your contract in English — AI generates production-ready Solidity with OpenZeppelin imports, NatSpec, and gas notes |
-| **Pattern Library (RAG)** | 12+ verified contract templates (ERC20, ERC721, Multisig, Staking, Vesting, ERC1155, Timelock, Clone Factory, Crowdsale, DAO/Voting, Lending Pool, Payment Splitter). The AI retrieves the best-matching templates as few-shot examples for higher quality output |
-| **Live Compilation** | Server-side solc-js compiles on every keystroke (debounced 1.2s). Imports from `@openzeppelin/contracts` resolved automatically from `node_modules` |
-| **AI Compile-Fix Loop** | If compilation fails, the AI auto-fixes errors (up to 3 attempts) and re-streams corrected code |
-| **Security Audit** | AI-powered vulnerability scanner flags reentrancy, access control issues, and more |
-| **Contract Interaction** | Enter any verified contract address — auto-fetches ABI from block explorers (Etherscan, Basescan, Polygonscan, etc.) or load a local ABI JSON file. Read/write functions with a connected wallet |
-| **One-Click Deploy** | Deploy contracts to any of 9 supported chains directly from the playground. Chain-specific gas estimation |
+Open **http://127.0.0.1:9002/**. If the port is occupied, set PORT to a free port (for example 9003). The server binds to loopback only. Choose **Rehearsal** and **Run sample checks**. The built-in vault sample is synthetic and intentionally contains an ownership mismatch. It should show three matches and one mismatch, not a success banner. Download the evidence JSON and notice the explicit demo tag.
 
-### Recipe Builder (Multi-Step Workflows)
+Use the actual browser or a secure HTTPS static host (serve the contents of public/release/). A file:// URL is not supported. No data is uploaded to FlowForge by the app; live RPC requests go directly to your supplied RPC.
 
-- **Visual two-panel editor** — Left: ordered step list with drag-and-drop. Right: full configuration form for each step
-- **Variable Passing** — Each step's parameters can reference `step_N.contractAddress` or `step_N.txHash` from any earlier step. Zero copy/paste
-- **Deploy + Interact steps** — Mix contract deployments and function calls in the same workflow
-- **9 EVM chains** — Ethereum Mainnet, Sepolia, Base, Base Sepolia, Polygon, Arbitrum One, Optimism, BNB Smart Chain, BlockDAG Mainnet
-- **Execution engine** — Each step result persisted to the database the moment it completes. Partial failure recovery — resume from the failed step
-- **Execution history** — Full table of past runs per recipe. Step-by-step breakdown
+## Your first real release
 
-### For Teams
+1. Review the deployment with your team. Define explicit, independently checked expectations.
+2. Choose builder or JSON editor. Enter the release name, exact chain ID, optional minimum deployment block, and each address/expected value. For a historical recheck supply the exact block number.
+3. Validate and export the manifest. Keep it beside the deployment issue, PR or multisig change proposal.
+4. Use your **existing** deployment or signing tool to execute approved transactions. FlowForge does not broadcast anything.
+5. Enter an RPC URL supporting EIP-1898 block-hash reads with requireCanonical. Browser calls require provider CORS; use the CLI if the browser cannot reach it.
+6. Confirm the read-only request and run. Review every match, mismatch, and unknown. Never proceed solely because the UI is green.
+7. Download the JSON and retain it with reviewed release artifacts, receipt hashes and the operator's separate sign-off. Re-run after the team's confirmation window.
+8. Compare saved live evidence across runs to see observed drift. Imported reports are not authenticated attestations.
 
-- **Share recipes** — Toggle a recipe public to get a shareable URL. Anyone can view and clone it
-- **Starter templates** — 6 pre-built workflow templates: ERC-20 + Staking, NFT Collection, DAO (Token + Timelock + Governor), Proxy Factory, Vesting, and more
-- **Public recipe view** — Read-only page accessible without authentication
+### Supported manifest checks
 
-### For Builders
+| Kind | What it asserts | Expected |
+| --- | --- | --- |
+| code-present | Contract address has nonempty runtime code | Implicit true |
+| runtime-sha256 | Exact binary runtime bytecode SHA-256 | 64 hex digits, no 0x |
+| owner | Canonically encoded owner() address | EVM address; zero is permitted only when explicitly expected |
+| role | Canonically encoded hasRole(bytes32,address) | Boolean and explicit role/account |
+| implementation | EIP-1967 implementation slot equals expected address, with code at that target | EVM address |
+| storage-word | Exact 32-byte storage at a specified slot | 0x plus 64 hex digits |
 
-- **Dark + Light premium UI** — Built for developers. Warm industrial palette with light/dark mode toggle. Instrument Sans + Plus Jakarta Sans typography
-- **No wallet lock-in** — Works with MetaMask, Phantom (EVM mode), Rabby, and any injected wallet
-- **100% Free & Open Source** — No paywalls, no limits. MIT licensed
+The implementation check does not cover beacon proxies, diamonds or arbitrary proxy patterns. A role check covers only that specified role/account, not all holders. SHA-256 of runtime **bytes** gives an exact content fingerprint; it is not the on-chain Keccak hash or verified source provenance. Runtime immutables and linked library values must match the intended deployment.
 
----
+The [manifest schema](public/release/manifest.schema.json) and [example manifest](examples/vault-release.manifest.json) show the supported fields. See the [field guide](docs/RELEASE-ASSURANCE.md) for operational examples, comparison and limitations.
 
-## Tech Stack
+## CI integration
 
-| Layer | Technology | Why |
-|-------|-----------|-----|
-| Framework | **Next.js 16** (App Router) | Server Components + Client Components. Turbopack for HMR |
-| Language | **TypeScript 5** (strict) | Full type safety with strict mode |
-| Styling | **Tailwind CSS + shadcn/ui** | Utility-first CSS. Light + dark themes via CSS variables |
-| Builder state | **Zustand** | Flat, minimal store for recipe builder UI |
-| Server state | **TanStack Query v5** | Auto-caching, background refetch |
-| Database | **Neon (Serverless Postgres)** | Scale-to-zero, branching, connection pooling |
-| ORM | **Drizzle** | Type-safe queries, schema-first, lightweight |
-| Auth | **Neon Auth** (Better Auth) | Cookie-based sessions, wallet address as identity |
-| Wallet | **wagmi v2 + viem** | Type-safe EVM interactions. No ethers.js |
-| AI | **OpenRouter** (free-tier models) | Sequential fallback across free models (DeepSeek, Gemini, Mistral, Llama). 500ms backoff, 45s timeout |
-| Compiler | **solc-js** (server-side) | No WASM download in browser. OZ imports resolved from `node_modules` |
-| Editor | **Monaco Editor** | Dynamic import, `flowforge-dark` theme, no SSR |
-| Payments | **None** | Completely free and open source |
+Validate a manifest without network access:
 
----
+    node cli/flowforge-release.mjs validate examples/vault-release.manifest.json
 
-## Architecture
+Run the deterministic synthetic demo (expected exit 1):
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         Browser (Client)                          │
-│                                                                   │
-│  ┌─────────────────────────┐   ┌──────────────────────────────┐  │
-│  │    Playground (Monaco)   │   │    Recipe Builder             │  │
-│  │                         │   │    (Zustand store)            │  │
-│  │  - Code Editor          │   │                              │  │
-│  │  - AI Prompt Panel      │   │  - Step list                 │  │
-│  │  - Compile Console      │   │  - ABI/param config          │  │
-│  │  - Interact Panel       │   │  - Variable refs             │  │
-│  │  - Deploy Panel         │   └──────────────────────────────┘  │
-│  └─────────┬───────────────┘                                      │
-│            │                                                       │
-│            ▼                                                       │
-│  ┌────────────────────────────────────────────────────────┐       │
-│  │              API Routes (Next.js)                       │       │
-│  │                                                         │       │
-│  │  /api/generate → OpenRouter + compile-fix loop          │       │
-│  │  /api/compile  → solc-js (server-side)                  │       │
-│  │  /api/audit    → AI security analysis                   │       │
-│  │  /api/explain  → AI code explanation                    │       │
-│  └────────────────────────┬───────────────────────────────┘       │
-│                           │                                        │
-│  ┌────────────────────────▼───────────────────────────────┐       │
-│  │  Execution Engine (useRecipeExecution hook)             │       │
-│  │  ┌────────────────────────────────────────────────────┐│       │
-│  │  │  For each step:                                    ││       │
-│  │  │  1. Resolve params (replace variable refs)         ││       │
-│  │  │  2. deployContractAsync / writeContractAsync        ││       │
-│  │  │  3. Wait for receipt (Promise.race with timeout)   ││       │
-│  │  │  4. Persist result to DB (per-step)                ││       │
-│  │  └────────────────────────────────────────────────────┘│       │
-│  └────────────────────────┬───────────────────────────────┘       │
-│                           │                                        │
-│  ┌────────────────────────▼───────────────────────────────┐       │
-│  │  wagmi v2 (wallet layer — signs transactions)           │       │
-│  └────────────────────────────────────────────────────────┘       │
-└───────────────────────────────────────────────────────────────────┘
-                           │
-            ┌──────────────┴──────────────┐
-            ▼                              ▼
-┌────────────────────────┐  ┌──────────────────────────────┐
-│   EVM Network           │  │   Neon Postgres (via Drizzle) │
-│   (user's wallet        │  │                               │
-│    RPC endpoint)        │  │  recipes, recipe_steps        │
-│                         │  │  executions (step_results[])  │
-│  Sepolia / Base /       │  │  deployments                  │
-│  Mainnet / etc.         │  │  generation_log (AI quota)    │
-└────────────────────────┘  │                               │
-                            │  Auth: Neon Auth (cookies)    │
-                            └──────────────────────────────┘
-```
+    node cli/flowforge-release.mjs demo --output rehearsal.evidence.json
 
----
+Run a real check with a secret manager or CI supplying FLOWFORGE_RPC_URL; never commit RPC credentials:
 
-## Getting Started
+    node cli/flowforge-release.mjs check release.manifest.json --output release.evidence.json
 
-### Prerequisites
+Compare two previous live reports:
 
-- Node.js 18+
-- A browser wallet (MetaMask, Phantom, Rabby)
-- A free [Neon](https://neon.tech) account (includes a free Postgres instance)
-- An [OpenRouter API key](https://openrouter.ai/keys) (free tier)
-- Sepolia ETH for testing
+    node cli/flowforge-release.mjs compare before.evidence.json after.evidence.json
 
-### 1. Clone and install
+| Exit | Meaning |
+| --- | --- |
+| 0 | All defined checks match / valid manifest / no observed drift |
+| 1 | Mismatch or drift |
+| 2 | Inconclusive evidence, cancelled run, invalid input, transport error or other error |
 
-```bash
-git clone https://github.com/theweb3wizard/FlowForge.git
-cd FlowForge
-npm install
-```
+The output file is created only if it does not exist, preventing accidental overwrites. Demo reports never count as live proof. The RPC URL never appears in the report. Evidence files still contain contract addresses, requested checks and release metadata — share them appropriately.
 
-### 2. Set up environment variables
+## Testing and deployment
 
-```bash
-cp .env.example .env.local
-```
+    npm test
 
-Edit `.env.local` with your Neon database URL and auth credentials (found in your Neon project dashboard).
+After installing the locked packages, run the isolated synthetic local-chain fixture with bash tests/run-local-chain.sh. See [validation evidence](docs/RELEASE-VALIDATION.md).
 
-### 3. Push the database schema
+Browser smoke (install Playwright and its Chromium browser separately if needed):
 
-```bash
-npx drizzle-kit push
-```
+    PORT=19002 node cli/serve-release.mjs
+    # in another terminal: node tests/browser-smoke.cjs
 
-This creates all tables (recipes, recipe_steps, executions, deployments, generation_log) in your Neon Postgres database.
+**Deploy only the dependency-free static beta**:
 
-### 4. Run the dev server
+    npm run build
 
-```bash
-npm run dev
-```
+Publish the generated dist/ directory. When the actual HTTPS public domain is verified, set FLOWFORGE_SITE_ORIGIN to that exact origin before building. The build generates an absolute canonical URL, Open Graph URL, robots.txt and sitemap.xml; unconfigured preview builds are noindex by design. Do not use a fabricated domain. The build copies only a fixed allowlist of static workbench files and includes secure headers for Cloudflare Pages and Netlify. Vercel configuration selects a static output with dependency installation skipped.
 
-Open [http://localhost:9002](http://localhost:9002).
+The previously shipped Next.js/Neon/wallet project remains in source for contributors. It is **not a production deployment target**: an audit of the locked predecessor runtime dependencies found 71 findings (6 critical), in addition to the unsafe legacy authentication and recovery behaviors. For the separate isolated local test harness only, see the legacy scripts and [validation evidence](docs/RELEASE-VALIDATION.md). Never install or serve those dependencies merely to launch the beta.
 
----
+See [deployment guide](docs/DEPLOYMENT.md) for exact static hosting settings and release gates.
 
-## Project Structure
+### Important limitations
 
-```
-src/
-├── app/
-│   ├── (app)/                    # Authenticated routes
-│   │   ├── dashboard/            # My Recipes
-│   │   └── recipe/[id]/
-│   │       ├── builder/          # Recipe Builder (core UI)
-│   │       ├── run/              # Chain selector + execution
-│   │       └── history/          # Execution history
-│   ├── (auth)/sign-in/           # Wallet sign-in
-│   ├── api/
-│   │   ├── generate/             # AI code generation + compile-fix loop
-│   │   ├── compile/              # solc-js compilation (server-side)
-│   │   ├── audit/                # AI security audit
-│   │   ├── explain/              # AI code explanation
-│   │   └── generate-recipe/      # AI recipe generation from description
-│   ├── playground/               # Playground (CodeEditor, CompileConsole, etc.)
-│   ├── recipe/shared/[id]/       # Public recipe view
-│   ├── pricing/                  # Pricing page
-│   ├── how-it-works/             # How It Works page
-│   └── page.tsx                  # Landing page
-├── components/
-│   ├── playground/               # Playground UI components
-│   ├── execution/                # Execution UI
-│   ├── recipe/                   # RecipeCard, TemplateGallery
-│   ├── pricing/                  # PricingCard
-│   ├── common/                   # ConnectWalletButton, ThemeToggle
-│   ├── layout/                   # AppNav, AppShell, Providers
-│   ├── three/                    # 3D hero components
-│   └── ui/                       # shadcn/ui primitives
-├── lib/
-│   ├── ai/                       # AI integration (OpenRouter, prompts, patterns)
-│   ├── compiler/                 # solc-js wrapper
-│   ├── db/                       # Drizzle schema, client, DAL (recipes, recipeSteps, executions)
-│   ├── auth/                     # Neon Auth (server + client)
-│   ├── actions/                  # Server Actions (recipeActions, executionActions)
-│   ├── abi/                      # ABI parsing utilities
-│   ├── env.ts                    # Zod env validation
-│   └── utils.ts                  # cn() helper
-├── hooks/
-│   └── useRecipeExecution.ts     # Execution engine (AbortController, partial resume)
-├── config/
-│   ├── chains.ts                 # 9 supported chains
-│   └── wagmi.ts                  # wagmi config
-├── stores/
-│   └── recipeBuilderStore.ts     # Zustand builder state
-├── types/
-│   └── ...                       # Shared TypeScript types
-└── utils/
-    └── ...                       # encodeStepArgs, formatExecutionError, etc.
-```
+- All observations rely on your RPC. A dishonest or faulty provider can return incorrect state; compare providers and use your own trusted node for high-risk releases.
+- A canonical block now is not permanently finalized. Re-run according to the chain's confirmation and finality requirements.
+- EIP-1898 reads are mandatory; unsupported/malformed RPC responses are inconclusive. No silent latest-block fallback.
+- A passing report means only the enumerated expectations match at that observed snapshot. It does not prove safety, transaction intent, source correctness, full access-control coverage, or economic correctness.
+- The legacy playground is not part of the supported beta. It previously used a universal mock identity and unsafe ambiguous transaction retry behavior. Authentication, persisted transaction intent, receipts/replacement handling, tenant isolation, and spending controls require a separate review. See [legacy recovery gate](docs/LEGACY-RECOVERY.md).
 
----
+## Contribute
 
-## Database Schema
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
-Managed via Drizzle ORM (`src/lib/db/schema.ts`). Five tables:
+The beta is MIT licensed. Dependencies, fonts, icons and other third-party material retain their own respective licenses; the new workbench uses system fonts, original SVG artwork and no third-party frontend dependencies.
 
-- **recipes** — User-defined deployment workflows
-- **recipe_steps** — Ordered actions within a recipe (deploy or interact)
-- **executions** — Per-run record with persisted step results
-- **deployments** — Deployed contract tracking (playground deploys)
-- **generation_log** — AI usage tracking
+### Related projects
 
----
+- [Spellbook Skills](https://github.com/theweb3wizard/spellbook-skills): evidence-first EVM and AI-agent engineering workflows, complementary to FlowForge's checks.
+- [The Web3 Wizard](https://theweb3wizard.xyz/): independent AI-native Web3 product engineering studio.
 
-## Supported Chains
-
-| Chain | Type | Chain ID |
-|-------|------|----------|
-| Ethereum Mainnet | Mainnet | 1 |
-| Sepolia | Testnet | 11155111 |
-| Base | Mainnet | 8453 |
-| Base Sepolia | Testnet | 84532 |
-| Polygon | Mainnet | 137 |
-| Arbitrum One | Mainnet | 42161 |
-| Optimism | Mainnet | 10 |
-| BNB Smart Chain | Mainnet | 56 |
-| BlockDAG Mainnet | Mainnet | 1043 |
-
----
-
-## Security Notes
-
-- **No private keys** — FlowForge never touches your private keys. All transactions signed by your wallet
-- **Neon Auth sessions** — Cookie-based auth with server-side session validation
-- **Server Actions authenticated** — All write operations verify the session server-side
-- **Open source** — MIT licensed. Fully transparent codebase
-- **Env validation** — `src/lib/env.ts` validates all required env vars at startup using Zod
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/your-feature`
-3. Follow code conventions — no `ethers.js`, no inline styles, prefer type safety
-4. Commit: `git commit -m 'feat: description'`
-5. Push and open a PR against `main`
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
----
-
-<p align="center">
-  <strong>Beta</strong> — Built by <a href="https://github.com/theweb3wizard">The Web3 Wizard (Khalid)</a> · For EVM developers who are done writing deployment scripts.
-</p>
+For collaboration and services, see the studio's public site. No customer adoption, certifications, guaranteed outcomes or formal security audits are claimed here.

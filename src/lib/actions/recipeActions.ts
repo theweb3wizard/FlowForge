@@ -1,12 +1,12 @@
 'use server';
 
 import { auth } from '@/lib/auth/server';
-import { getRecipeById, updateRecipe, createRecipe } from '@/lib/db/recipes';
+import { getRecipeById, updateRecipe, createRecipe, deleteRecipe } from '@/lib/db/recipes';
 import { upsertSteps, getStepsByRecipe } from '@/lib/db/recipeSteps';
 import { db } from '@/lib/db/index';
 import { recipes } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
-import type { UpdateRecipePayload, UpsertStepPayload } from '@/types/recipe';
+import type { UpdateRecipePayload, UpsertStepPayload, CreateRecipePayload } from '@/types/recipe';
 
 export async function saveRecipeAction(
   recipeId: string,
@@ -29,6 +29,11 @@ export async function saveRecipeAction(
     return { success: false, error: 'You do not have permission to edit this recipe.' };
   }
 
+  if (!Array.isArray(steps) || steps.length > 100 || steps.some(step => step.recipeId !== recipeId)) return { success:false,error:'Invalid recipe step scope.' };
+  const { data: existingSteps, error: existingError } = await getStepsByRecipe(recipeId);
+  if(existingError || !existingSteps) return {success:false,error:'Could not validate step ownership.'};
+  const ids=new Set(existingSteps.map(step=>step.id));
+  if(steps.some(step=>step.id&&!step.id.startsWith('temp_')&&!ids.has(step.id))) return {success:false,error:'Step ID is outside this recipe.'};
   const { error: metaError } = await updateRecipe(recipeId, meta);
 
   if (metaError) {
@@ -81,7 +86,7 @@ export async function cloneRecipeAction(
 
   const { data: sourceRecipe } = await getRecipeById(sourceRecipeId);
 
-  if (!sourceRecipe) {
+  if (!sourceRecipe || (!sourceRecipe.isPublic && sourceRecipe.userId !== session.user.id)) {
     return { success: false, error: 'Source recipe not found.' };
   }
 
@@ -169,4 +174,19 @@ export async function createRecipeFromPlaygroundAction(
   }
 
   return { success: true, recipeId: recipe.id };
+}
+
+export async function createOwnedRecipeAction(payload: CreateRecipePayload) {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) return {data:null,error:'Legacy authenticated workspace unavailable.'};
+  if(typeof payload?.name !== 'string' || !payload.name.trim() || payload.name.length>100 ||
+     (payload.description!==undefined && (typeof payload.description!=='string'||payload.description.length>500))) return {data:null,error:'Invalid recipe.'};
+  return createRecipe(session.user.id,payload);
+}
+export async function deleteOwnedRecipeAction(recipeId:string) {
+  const {data:session}=await auth.getSession();
+  if(!session?.user)return {error:'Legacy authenticated workspace unavailable.'};
+  const {data:recipe}=await getRecipeById(recipeId);
+  if(!recipe || recipe.userId!==session.user.id)return {error:'Recipe not found.'};
+  return deleteRecipe(recipeId);
 }

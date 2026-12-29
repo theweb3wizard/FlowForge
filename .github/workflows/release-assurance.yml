@@ -1,0 +1,52 @@
+name: Release Assurance
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run build
+      - run: |
+          node cli/flowforge-release.mjs validate examples/vault-release.manifest.json
+          set +e
+          node cli/flowforge-release.mjs demo --output rehearsal.evidence.json
+          code=$?
+          set -e
+          test "$code" = 1
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/flowforge-pw" --no-audit --no-fund playwright@1.62.1
+      - run: |
+          "$RUNNER_TEMP/flowforge-pw/node_modules/.bin/playwright" install --with-deps chromium
+      - run: npm run build
+      - run: |
+          PORT=19002 node cli/serve-release.mjs --dist &
+          trap 'kill $! || true' EXIT
+          for i in {1..30}; do curl -fs http://127.0.0.1:19002/ >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/flowforge-pw/node_modules" node tests/browser-smoke.cjs
+
+  local-chain-and-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run legacy:typecheck
+      - run: npm run legacy:build
+      - run: bash tests/run-local-chain.sh

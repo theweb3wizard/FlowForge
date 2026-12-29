@@ -1,6 +1,6 @@
 import { db } from './index';
-import { executions } from './schema';
-import { eq, desc } from 'drizzle-orm';
+import { executions, recipes } from './schema';
+import { eq, and, desc } from 'drizzle-orm';
 import type { CreateExecutionPayload, Execution, ExecutionStatus, StepResult } from '@/types/execution';
 
 function parseStepResults(value: unknown): StepResult[] {
@@ -31,6 +31,8 @@ function mapExecutionRow(row: typeof executions.$inferSelect): Execution {
 
 export async function createExecution(userId: string, payload: CreateExecutionPayload): Promise<{ data: Execution | null; error: string | null }> {
   try {
+    const [owned] = await db.select({id:recipes.id}).from(recipes).where(and(eq(recipes.id,payload.recipeId),eq(recipes.userId,userId))).limit(1);
+    if (!owned) return {data:null,error:'Recipe not found.'};
     const [row] = await db
       .insert(executions)
       .values({
@@ -52,14 +54,18 @@ export async function createExecution(userId: string, payload: CreateExecutionPa
 }
 
 export async function updateExecutionStepResult(
+  userId: string,
   executionId: string,
   stepResult: StepResult,
-  currentStepResults: StepResult[],
 ): Promise<{ error: string | null }> {
   try {
-    const updatedResults = [...currentStepResults, stepResult];
-    await db.update(executions).set({ stepResults: updatedResults }).where(eq(executions.id, executionId));
-    return { error: null };
+    const where=and(eq(executions.id,executionId),eq(executions.userId,userId),eq(executions.status,'running'));
+    const [row]=await db.select().from(executions).where(where).limit(1);
+    if(!row)return {error:'Execution not found or not running.'};
+    const current=parseStepResults(row.stepResults);
+    const updatedResults=[...current.filter(result=>result.stepOrder!==stepResult.stepOrder),stepResult].sort((a,b)=>a.stepOrder-b.stepOrder);
+    const updated=await db.update(executions).set({stepResults:updatedResults}).where(and(where,eq(executions.stepResults,row.stepResults))).returning({id:executions.id});
+    return {error:updated.length===1?null:'Execution changed during update. Stop and reconcile.'};
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'An unexpected database error occurred. Please try again.';
     console.error('updateExecutionStepResult:', msg);
@@ -68,15 +74,13 @@ export async function updateExecutionStepResult(
 }
 
 export async function finalizeExecution(
+  userId: string,
   executionId: string,
   status: Extract<ExecutionStatus, 'success' | 'partial' | 'failed'>,
 ): Promise<{ error: string | null }> {
   try {
-    await db
-      .update(executions)
-      .set({ status, completedAt: new Date() })
-      .where(eq(executions.id, executionId));
-    return { error: null };
+    const rows=await db.update(executions).set({status,completedAt:new Date()}).where(and(eq(executions.id,executionId),eq(executions.userId,userId),eq(executions.status,'running'))).returning({id:executions.id});
+    return {error:rows.length===1?null:'Execution not found or not running.'};
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'An unexpected database error occurred. Please try again.';
     console.error('finalizeExecution:', msg);
