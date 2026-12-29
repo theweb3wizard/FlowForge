@@ -4,7 +4,7 @@
 
 An open-source, read-only release-verification workbench for EVM engineers, protocol operators, and agencies. Define what contract state must be true after a deployment or upgrade, evaluate it against one canonical block using your RPC, and export portable evidence.
 
-**[Open the live public beta](https://flowforge.theweb3wizard.xyz/)** · [Source code](https://github.com/theweb3wizard/FlowForge)
+**[Open the live public beta](https://flowforge.theweb3wizard.xyz/)** · [EVM deployment and upgrade checklist](https://flowforge.theweb3wizard.xyz/evm-release-checklist.html) · [Source code](https://github.com/theweb3wizard/FlowForge)
 
 Built by [Khalid Murtala (The Web3 Wizard)](https://theweb3wizard.xyz/) · [GitHub](https://github.com/theweb3wizard) · [Spellbook](https://spellbook.theweb3wizard.xyz/)
 
